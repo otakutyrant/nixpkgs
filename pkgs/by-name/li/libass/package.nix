@@ -7,6 +7,7 @@
   freetype,
   fribidi,
   harfbuzz,
+  libunibreak,
   fontconfigSupport ? true,
   fontconfig ? null, # fontconfig support
   largeTilesSupport ? false, # Use larger tiles in the rasterizer
@@ -32,6 +33,7 @@ stdenv.mkDerivation (finalAttrs: {
   configureFlags = [
     (lib.enableFeature fontconfigSupport "fontconfig")
     (lib.enableFeature largeTilesSupport "large-tiles")
+    "--enable-libunibreak"
   ];
 
   nativeBuildInputs = [
@@ -43,6 +45,7 @@ stdenv.mkDerivation (finalAttrs: {
     freetype
     fribidi
     harfbuzz
+    libunibreak
   ]
   ++ lib.optional fontconfigSupport fontconfig;
 
