@@ -4,6 +4,8 @@
   stdenvNoCC,
   fetchurl,
 
+  enableXdg ? false,
+
   # native
   _7zz,
   autoPatchelfHook,
@@ -14,6 +16,7 @@
   # runtime
   alsa-lib,
   at-spi2-core,
+  bubblewrap,
   bzip2,
   cairo,
   coreutils,
@@ -23,6 +26,7 @@
   fontconfig,
   glib,
   gtk3,
+  libnotify,
   libredirect,
   libice,
   libsm,
@@ -50,6 +54,9 @@
   util-linuxMinimal,
   wayland,
   which,
+  nushell,
+  replaceVarsWith,
+  xdg-user-dirs,
   xdg-utils,
   xkeyboard-config,
   zlib,

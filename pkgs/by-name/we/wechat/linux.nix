@@ -4,6 +4,8 @@
   stdenvNoCC,
   fetchurl,
 
+  enableXdg ? false,
+
   # native
   autoPatchelfHook,
   dpkg,
@@ -13,14 +15,17 @@
   # runtime
   alsa-lib,
   at-spi2-core,
+  bubblewrap,
   bzip2,
   cairo,
+  coreutils,
   cups,
   dbus,
   expat,
   fontconfig,
   glib,
   gtk3,
+  libnotify,
   libredirect,
   libice,
   libsm,
@@ -48,6 +53,9 @@
   util-linuxMinimal,
   wayland,
   which,
+  nushell,
+  replaceVarsWith,
+  xdg-user-dirs,
   xdg-utils,
   xkeyboard-config,
   zlib,
@@ -226,7 +234,36 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       libffmpeg.so \
       "$out/opt/wechat/RadiumWMPF/runtime/libffmpeg.so" \
       "$out/opt/wechat/RadiumWMPF/runtime/WeChatAppEx"
-  '';
+  ''
+  + lib.optionalString enableXdg (
+    let
+      launcher = replaceVarsWith {
+        src = ./xdg-relocate.nu;
+        isExecutable = true;
+        replacements = {
+          nu = lib.getExe nushell;
+          bwrap = lib.getExe bubblewrap;
+          userDir = lib.getExe' xdg-user-dirs "xdg-user-dir";
+          notify = lib.getExe' libnotify "notify-send";
+          install = lib.getExe' coreutils "install";
+          mktemp = lib.getExe' coreutils "mktemp";
+          mv = lib.getExe' coreutils "mv";
+        };
+      };
+    in
+    ''
+      mkdir -p "$out/libexec"
+      mv "$out/bin/wechat" "$out/libexec/wechat"
+      makeShellWrapper "${launcher}" "$out/bin/wechat" \
+        --add-flags "$out/libexec/wechat"
+      makeShellWrapper "${launcher}" "$out/libexec/wechatappex" \
+        --add-flags "$out/opt/wechat/RadiumWMPF/runtime/WeChatAppEx"
+      substituteInPlace "$out/share/applications/wechat.desktop" \
+        --replace-fail "Exec=wechat" "Exec=$out/bin/wechat"
+      substituteInPlace "$out/share/applications/com.tencent.wechatappex.desktop" \
+        --replace-fail "$out/opt/wechat/RadiumWMPF/runtime/WeChatAppEx" "$out/libexec/wechatappex"
+    ''
+  );
 
   passthru = passthru finalAttrs;
 
