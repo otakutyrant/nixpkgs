@@ -245,7 +245,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
           bwrap = lib.getExe bubblewrap;
           userDir = lib.getExe' xdg-user-dirs "xdg-user-dir";
           notify = lib.getExe' libnotify "notify-send";
-          install = lib.getExe' coreutils "install";
+          mkdir = lib.getExe' coreutils "mkdir";
+          stat = lib.getExe' coreutils "stat";
           mktemp = lib.getExe' coreutils "mktemp";
           mv = lib.getExe' coreutils "mv";
         };
